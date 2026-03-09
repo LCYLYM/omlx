@@ -780,6 +780,16 @@ def init_server(
     _server_state.api_key = api_key
     _server_state.global_settings = global_settings
 
+    # Admin routes are wired at import time, before global_settings exists.
+    # Refresh the getters now so the initial template locale matches the
+    # persisted UI language on the first page load after startup.
+    set_admin_getters(
+        get_server_state,
+        get_engine_pool,
+        lambda: _server_state.settings_manager,
+        lambda: _server_state.global_settings,
+    )
+
     # Initialize auth with persistent secret key
     if global_settings:
         if not global_settings.auth.secret_key:
